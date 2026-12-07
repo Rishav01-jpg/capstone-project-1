@@ -1,0 +1,23 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: easypay-pod-manager
+  namespace: easypay
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bind-easypay-pod-user
+  namespace: easypay
+subjects:
+  - kind: User
+    name: easypay-pod-user
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: easypay-pod-manager
+  apiGroup: rbac.authorization.k8s.io
