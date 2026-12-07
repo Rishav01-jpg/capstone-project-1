@@ -1,0 +1,49 @@
+---
+- name: Configure EasyPay EC2 instance
+  hosts: easypay_nodes
+  become: true
+
+  tasks:
+    - name: Update apt cache and upgrade base packages
+      apt:
+        update_cache: true
+        upgrade: dist
+        cache_valid_time: 3600
+
+    - name: Install required base packages
+      apt:
+        name:
+          - curl
+          - ca-certificates
+          - gnupg
+          - lsb-release
+        state: present
+
+    - name: Check if swap file already exists
+      stat:
+        path: /swapfile
+      register: swapfile_stat
+
+    - name: Create 1G swap file for low-memory t2.micro stability
+      command: fallocate -l 1G /swapfile
+      when: not swapfile_stat.stat.exists
+
+    - name: Set permissions on swap file
+      file:
+        path: /swapfile
+        mode: "0600"
+      when: not swapfile_stat.stat.exists
+
+    - name: Format swap file
+      command: mkswap /swapfile
+      when: not swapfile_stat.stat.exists
+
+    - name: Enable swap file
+      command: swapon /swapfile
+      when: not swapfile_stat.stat.exists
+
+    - name: Persist swap file in /etc/fstab
+      lineinfile:
+        path: /etc/fstab
+        line: "/swapfile none swap sw 0 0"
+        state: present
