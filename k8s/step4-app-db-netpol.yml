@@ -1,0 +1,94 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: easypay
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: easypay-db
+  namespace: easypay
+  labels:
+    app: easypay-db
+    tier: database
+spec:
+  containers:
+    - name: redis-db
+      image: redis:7-alpine
+      ports:
+        - containerPort: 6379
+      resources:
+        requests:
+          cpu: "10m"
+          memory: "64Mi"
+        limits:
+          cpu: "200m"
+          memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: easypay-db
+  namespace: easypay
+spec:
+  selector:
+    app: easypay-db
+  ports:
+    - protocol: TCP
+      port: 6379
+      targetPort: 6379
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: easypay-frontend
+  namespace: easypay
+  labels:
+    app: easypay-frontend
+    tier: frontend
+spec:
+  containers:
+    - name: frontend-app
+      image: nginx:1.27-alpine
+      ports:
+        - containerPort: 80
+      resources:
+        requests:
+          cpu: "10m"
+          memory: "64Mi"
+        limits:
+          cpu: "200m"
+          memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: easypay-frontend
+  namespace: easypay
+spec:
+  selector:
+    app: easypay-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-to-db
+  namespace: easypay
+spec:
+  podSelector:
+    matchLabels:
+      app: easypay-db
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: easypay-frontend
+      ports:
+        - protocol: TCP
+          port: 6379
