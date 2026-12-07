@@ -3,3 +3,19 @@
 *.tfstate.*
 *.pem
 .env
+
+# Secrets, keys, certs, kubeconfigs, and backups
+*.key
+*.crt
+*.csr
+*.pem
+*.p12
+*.pfx
+*.db
+*.sqlite
+*.kubeconfig
+*kubeconfig*
+*secret*
+*token*
+*credential*
+easypay_key*
